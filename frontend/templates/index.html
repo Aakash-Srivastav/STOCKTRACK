@@ -1,0 +1,70 @@
+
+
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Run Expert System</h2>
+  <form action="{{ url_for('run_all') }}" method="post">
+    <button class="btn primary" type="submit">Run for All Items</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Add Item</h2>
+  <form action="{{ url_for('add_item') }}" method="post" class="grid">
+    <label>SKU <input name="sku" required></label>
+    <label>Name <input name="name" required></label>
+    <label>Reorder Min <input name="reorder_min" type="number" value="50" required></label>
+    <label>Reorder Max <input name="reorder_max" type="number" value="70" required></label>
+    <button class="btn" type="submit">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Items</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>Name</th>
+        <th>On Hand</th>
+        <th>7d Avg Sales</th>
+        <th>Bulk Tomorrow</th>
+        <th>Last Recommendation</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.item.sku }}</td>
+        <td><a href="{{ url_for('item_detail', item_id=r.item.id) }}">{{ r.item.name }}</a></td>
+        <td>{{ r.on_hand }}</td>
+        <td>{{ r.avg_sales if r.avg_sales is not none else '—' }}</td>
+        <td>{{ r.bulk_qty or 0 }}</td>
+        <td>
+          {% if r.last_rec %}
+            {{ r.last_rec.action }} – {{ r.last_rec.details }}
+          {% else %}
+            —
+          {% endif %}
+        </td>
+        <td class="grid" style="gap: 0.25rem;">
+          <!-- Run Button -->
+          <form action="{{ url_for('run_single', item_id=r.item.id) }}" method="post">
+            <button class="btn small" type="submit">Run</button>
+          </form>
+
+
+
+          <!-- Delete Item -->
+          <form action="{{ url_for('delete_item', item_id=r.item.id) }}" method="post" onsubmit="return confirm('Delete this item and all related data?');">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Recent Recommendations</h2>
+  <table>
+    <thead><tr><th>Time</th><th>SKU</th><th>Name</th><th>Action</th><th>Details</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for r, item in recs %}
+      <tr>
+        <td>{{ r.run_ts }}</td>
+        <td>{{ item.sku }}</td>
+        <td><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a></td>
+        <td>{{ r.action }}</td>
+        <td>{{ r.details }}</td>
+        <td>{{ r.engine_note or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
